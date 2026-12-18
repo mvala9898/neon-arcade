@@ -8,7 +8,7 @@ import {
   Swords,
   Zap,
 } from 'lucide-react';
-import { GAMES } from '../data/games';
+import { GAMES, getGamePath } from '../data/games';
 import { playSound } from '../utils/sound';
 
 const GAME_ICONS = {
@@ -19,6 +19,10 @@ const GAME_ICONS = {
 };
 
 const CATEGORIES = ['All', 'Action', 'Puzzle', 'Strategy'];
+
+function isModifiedClick(event) {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+}
 
 export default function Lobby({ stats, totalXP, onLaunchGame }) {
   const [category, setCategory] = useState('All');
@@ -42,6 +46,12 @@ export default function Lobby({ stats, totalXP, onLaunchGame }) {
     onLaunchGame(id);
   };
 
+  const handleLinkLaunch = (event, id) => {
+    if (isModifiedClick(event)) return;
+    event.preventDefault();
+    handleLaunch(id);
+  };
+
   const handleRandom = () => {
     const randomGame = GAMES[Math.floor(Math.random() * GAMES.length)];
     handleLaunch(randomGame.id);
@@ -63,10 +73,14 @@ export default function Lobby({ stats, totalXP, onLaunchGame }) {
             solve Cyber 2048, chain combos in Memory Matrix, or challenge an unbeatable AI.
           </p>
           <div className="hero-cta-row">
-            <button className="btn-primary" onClick={() => handleLaunch('snake')}>
+            <a
+              className="btn-primary"
+              href="/games/neon-snake"
+              onClick={(e) => handleLinkLaunch(e, 'snake')}
+            >
               <Play size={16} fill="currentColor" />
               Play Neon Snake
-            </button>
+            </a>
             <button className="btn-secondary" onClick={handleRandom}>
               <Sparkles size={16} />
               Surprise Me
@@ -148,6 +162,7 @@ export default function Lobby({ stats, totalXP, onLaunchGame }) {
         <div className="games-grid">
           {filteredGames.map((game) => {
             const Icon = GAME_ICONS[game.id] || Zap;
+            const path = getGamePath(game);
             return (
               <article key={game.id} className="game-card" data-accent={game.accent}>
                 <div>
@@ -157,7 +172,11 @@ export default function Lobby({ stats, totalXP, onLaunchGame }) {
                     </div>
                     <span className="game-badge">{game.badge}</span>
                   </div>
-                  <h2 className="game-card-title">{game.title}</h2>
+                  <h2 className="game-card-title">
+                    <a href={path} onClick={(e) => handleLinkLaunch(e, game.id)}>
+                      {game.title}
+                    </a>
+                  </h2>
                   <p className="game-card-desc">{game.tagline}</p>
                 </div>
 
@@ -168,10 +187,14 @@ export default function Lobby({ stats, totalXP, onLaunchGame }) {
                     </span>
                     <span className="game-best">{game.getBestLabel(stats)}</span>
                   </div>
-                  <button className="play-btn" onClick={() => handleLaunch(game.id)}>
+                  <a
+                    className="play-btn"
+                    href={path}
+                    onClick={(e) => handleLinkLaunch(e, game.id)}
+                  >
                     <Play size={16} fill="currentColor" />
                     Play Now
-                  </button>
+                  </a>
                 </div>
               </article>
             );

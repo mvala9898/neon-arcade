@@ -1,0 +1,16 @@
+{
+  "name": "NEON ARCADE",
+  "short_name": "NEON ARCADE",
+  "description": "Play free online browser mini-games: Neon Snake, Cyber 2048, Memory Matrix, and Quantum X/O.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06070d",
+  "theme_color": "#06070d",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

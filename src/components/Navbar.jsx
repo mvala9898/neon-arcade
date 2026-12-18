@@ -1,9 +1,15 @@
 import { Gamepad2, Home, Trophy, Volume2, VolumeX } from 'lucide-react';
-import { GAMES } from '../data/games';
+import { GAMES, getGamePath } from '../data/games';
 import { playSound } from '../utils/sound';
 
+function isModifiedClick(event) {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+}
+
 export default function Navbar({ activeGame, onSelectGame, totalXP, muted, onToggleMute }) {
-  const handleSelect = (id) => {
+  const handleSelect = (event, id) => {
+    if (isModifiedClick(event)) return;
+    event.preventDefault();
     playSound('click');
     onSelectGame(id);
   };
@@ -11,7 +17,12 @@ export default function Navbar({ activeGame, onSelectGame, totalXP, muted, onTog
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <button className="brand-btn" onClick={() => handleSelect(null)} aria-label="Go to Arcade Lobby">
+        <a
+          href="/"
+          className="brand-btn"
+          onClick={(e) => handleSelect(e, null)}
+          aria-label="Go to Arcade Lobby"
+        >
           <div className="brand-icon">
             <Gamepad2 size={20} />
           </div>
@@ -21,24 +32,26 @@ export default function Navbar({ activeGame, onSelectGame, totalXP, muted, onTog
             </div>
             <div className="brand-sub">React.js Game Hub</div>
           </div>
-        </button>
+        </a>
 
         <nav className="nav-pills" aria-label="Quick Game Switcher">
-          <button
+          <a
+            href="/"
             className={`nav-pill ${activeGame === null ? 'active' : ''}`}
-            onClick={() => handleSelect(null)}
+            onClick={(e) => handleSelect(e, null)}
           >
             <Home size={14} />
             Lobby
-          </button>
+          </a>
           {GAMES.map((game) => (
-            <button
+            <a
               key={game.id}
+              href={getGamePath(game)}
               className={`nav-pill ${activeGame === game.id ? 'active' : ''}`}
-              onClick={() => handleSelect(game.id)}
+              onClick={(e) => handleSelect(e, game.id)}
             >
               {game.title}
-            </button>
+            </a>
           ))}
         </nav>
 
