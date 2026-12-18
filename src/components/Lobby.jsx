@@ -8,7 +8,7 @@ import {
   Swords,
   Zap,
 } from 'lucide-react';
-import { GAMES, getGamePath } from '../data/games';
+import { GAMES, getGamePath, HOME_FAQS } from '../data/games';
 import { playSound } from '../utils/sound';
 
 const GAME_ICONS = {
@@ -36,7 +36,8 @@ export default function Lobby({ stats, totalXP, onLaunchGame }) {
         !q ||
         game.title.toLowerCase().includes(q) ||
         game.tagline.toLowerCase().includes(q) ||
-        game.category.toLowerCase().includes(q);
+        game.category.toLowerCase().includes(q) ||
+        game.seoKeywords.toLowerCase().includes(q);
       return matchesCat && matchesQuery;
     });
   }, [category, query]);
@@ -63,14 +64,15 @@ export default function Lobby({ stats, totalXP, onLaunchGame }) {
         <div>
           <div className="hero-tag">
             <Sparkles size={13} />
-            4 PLAYABLE MINI-GAMES • ZERO ADS • LOCAL HIGH SCORES
+            FREE ONLINE HTML5 GAMES • NO DOWNLOAD • INSTANT PLAY
           </div>
           <h1 className="hero-title">
-            Play Instant <span className="gradient-text">Neon Arcade</span> Classics
+            Play Free Online <span className="gradient-text">Arcade &amp; Puzzle</span> Games
           </h1>
           <p className="hero-desc">
-            Built with HTML5, CSS3, JavaScript &amp; React.js. Test your reflexes in Neon Snake,
-            solve Cyber 2048, chain combos in Memory Matrix, or challenge an unbeatable AI.
+            Enjoy instant-play browser games with no downloads required. Challenge your reflexes in
+            retro Neon Snake, solve Cyber 2048 number puzzles, train your brain with Memory Matrix,
+            or play Quantum X/O tic tac toe on PC and mobile.
           </p>
           <div className="hero-cta-row">
             <a
@@ -135,7 +137,7 @@ export default function Lobby({ stats, totalXP, onLaunchGame }) {
           <input
             type="text"
             className="search-input"
-            placeholder="Search games..."
+            placeholder="Search 2048, memory, arcade..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search games"
@@ -201,6 +203,40 @@ export default function Lobby({ stats, totalXP, onLaunchGame }) {
           })}
         </div>
       )}
+
+      <section className="lobby-seo-section" aria-labelledby="lobby-seo-heading">
+        <h2 id="lobby-seo-heading">Best Free Online Browser Games Without Downloading</h2>
+        <p>
+          Neon Arcade is a lightweight collection of fun mini games you can play directly in your
+          browser during free time. Whether you want quick casual games for students, classic retro
+          arcade games, brain training 2048 number puzzles, concentration memory matching games, or
+          2-player multiplayer tic tac toe, everything loads instantly on desktop PC and mobile
+          browsers using modern HTML5 and JavaScript.
+        </p>
+
+        <div className="seo-related-links" aria-label="Featured game categories">
+          {GAMES.map((game) => (
+            <a
+              key={game.id}
+              href={getGamePath(game)}
+              className="seo-link-chip"
+              onClick={(e) => handleLinkLaunch(e, game.id)}
+            >
+              Play {game.title}
+            </a>
+          ))}
+        </div>
+
+        <h3 style={{ marginTop: '1.5rem' }}>Frequently Asked Questions</h3>
+        <div className="faq-grid">
+          {HOME_FAQS.map((faq) => (
+            <div key={faq.question} className="faq-item">
+              <h4>{faq.question}</h4>
+              <p>{faq.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

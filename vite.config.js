@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { GAMES, SITE_URL } from './src/data/games.js';
+import { GAMES, HOME_FAQS, HOME_SEO, SITE_URL } from './src/data/games.js';
 
 function escapeHtml(str) {
   return str
@@ -12,13 +12,20 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-function buildRouteHtml(baseHtml, { title, description, canonicalUrl, robots, structuredData, noscriptHtml }) {
+function buildRouteHtml(
+  baseHtml,
+  { title, description, keywords, canonicalUrl, robots, structuredData, noscriptHtml }
+) {
   let html = baseHtml;
 
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
   html = html.replace(
     /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
     `<meta name="description" content="${escapeHtml(description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/,
+    `<meta name="keywords" content="${escapeHtml(keywords)}" />`
   );
   html = html.replace(
     /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/,
@@ -85,33 +92,78 @@ function prerenderRoutesPlugin() {
       if (!fs.existsSync(indexHtmlPath)) return;
 
       const baseHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+
+      // Update homepage dist/index.html with FAQPage + WebSite structured data and noscript links
+      const homeStructuredData = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            name: 'NEON ARCADE',
+            url: SITE_URL,
+            description: HOME_SEO.description,
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: HOME_FAQS.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+            })),
+          },
+        ],
+      };
+
+      const homeHtml = buildRouteHtml(baseHtml, {
+        title: HOME_SEO.title,
+        description: HOME_SEO.description,
+        keywords: HOME_SEO.keywords,
+        canonicalUrl: `${SITE_URL}/`,
+        robots: 'index, follow',
+        structuredData: homeStructuredData,
+        noscriptHtml: `<main><h1>${escapeHtml(HOME_SEO.title)}</h1><p>${escapeHtml(HOME_SEO.description)}</p><ul>${GAMES.map((g) => `<li><a href="/games/${g.slug}">${escapeHtml(g.title)}</a> - ${escapeHtml(g.tagline)}</li>`).join('')}</ul></main>`,
+      });
+      fs.writeFileSync(indexHtmlPath, homeHtml, 'utf8');
+
       const gamesDir = path.join(distDir, 'games');
       fs.mkdirSync(gamesDir, { recursive: true });
 
       for (const game of GAMES) {
         const canonicalUrl = `${SITE_URL}/games/${game.slug}`;
-        const title = `${game.title} – Play Free Online | NEON ARCADE`;
         const structuredData = {
           '@context': 'https://schema.org',
-          '@type': 'VideoGame',
-          name: game.title,
-          description: game.description,
-          url: canonicalUrl,
-          image: `${SITE_URL}/og-image.png`,
-          gamePlatform: ['Web browser', 'Mobile browser', 'Desktop browser'],
-          applicationCategory: 'Game',
-          operatingSystem: 'Any',
-          isAccessibleForFree: true,
-          publisher: { '@type': 'Organization', name: 'NEON ARCADE' },
+          '@graph': [
+            {
+              '@type': 'VideoGame',
+              name: game.title,
+              description: game.seoDescription,
+              url: canonicalUrl,
+              image: `${SITE_URL}/og-image.png`,
+              genre: game.category,
+              gamePlatform: ['Web browser', 'Mobile browser', 'Desktop browser'],
+              applicationCategory: 'Game',
+              operatingSystem: 'Any',
+              isAccessibleForFree: true,
+              publisher: { '@type': 'Organization', name: 'NEON ARCADE' },
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Neon Arcade', item: SITE_URL },
+                { '@type': 'ListItem', position: 2, name: game.title, item: canonicalUrl },
+              ],
+            },
+          ],
         };
 
         const gameHtml = buildRouteHtml(baseHtml, {
-          title,
-          description: game.description,
+          title: game.seoTitle,
+          description: game.seoDescription,
+          keywords: game.seoKeywords,
           canonicalUrl,
           robots: 'index, follow',
           structuredData,
-          noscriptHtml: `<main><h1>${escapeHtml(game.title)}</h1><p>${escapeHtml(game.description)}</p><p>${escapeHtml(game.instructions)}</p><p><a href="/">Back to NEON ARCADE</a></p></main>`,
+          noscriptHtml: `<main><h1>${escapeHtml(game.title)}</h1><p>${escapeHtml(game.description)}</p><ul>${game.rules.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}</ul><p>${escapeHtml(game.instructions)}</p><p><a href="/">Back to NEON ARCADE</a></p></main>`,
         });
 
         fs.writeFileSync(path.join(gamesDir, `${game.slug}.html`), gameHtml, 'utf8');
@@ -120,7 +172,8 @@ function prerenderRoutesPlugin() {
       const notFoundHtml = buildRouteHtml(baseHtml, {
         title: 'Page Not Found | NEON ARCADE',
         description:
-          'The page you requested could not be found. Return to NEON ARCADE to play free browser games.',
+          'The page you requested could not be found. Return to Neon Arcade to play free online browser games.',
+        keywords: 'free online games, neon arcade',
         canonicalUrl: null,
         robots: 'noindex, nofollow',
         structuredData: null,

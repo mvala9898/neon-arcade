@@ -953,6 +953,91 @@ a.play-btn {
 .seo-content .seo-note {
   font-size: 0.88rem;
   color: var(--text-muted);
+  margin-top: 1rem;
+}
+
+.seo-rules {
+  margin: 0.5rem 0 0.75rem 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.seo-related-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+
+.seo-link-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cyan);
+  background: rgba(0, 245, 212, 0.08);
+  border: 1px solid rgba(0, 245, 212, 0.28);
+  text-decoration: none;
+  transition: background 0.16s ease, transform 0.15s ease;
+}
+
+.seo-link-chip:hover {
+  background: rgba(0, 245, 212, 0.16);
+  transform: translateY(-1px);
+}
+
+.lobby-seo-section {
+  margin-top: 2.75rem;
+  padding: 1.75rem;
+  border-radius: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.lobby-seo-section h2,
+.lobby-seo-section h3 {
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  margin-bottom: 0.65rem;
+}
+
+.lobby-seo-section h2 {
+  font-size: 1.4rem;
+}
+
+.lobby-seo-section h3 {
+  font-size: 1.12rem;
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-top: 0.85rem;
+}
+
+.faq-item {
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  background: rgba(6, 7, 13, 0.55);
+  border: 1px solid var(--border-subtle);
+}
+
+.faq-item h4 {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: var(--text-primary);
+  margin-bottom: 0.4rem;
+}
+
+.faq-item p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
 }
 
 .not-found {

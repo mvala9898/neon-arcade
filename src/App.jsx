@@ -151,7 +151,7 @@ export default function App() {
                 onBack={goLobby}
               />
             )}
-            <GameSeoContent game={currentGame} />
+            <GameSeoContent game={currentGame} onNavigate={navigate} />
           </>
         )}
       </main>
